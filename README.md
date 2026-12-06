@@ -247,3 +247,5 @@ See [Independent review example](docs/independent-review-example.md) for the por
 [Identity record check](docs/identity-record-check.md) documents the portable review commands and their limits.
 
 [Verification scope](docs/verification-scope.md) documents the new behavior and limits.
+
+See [export diagnostics](docs/export-diagnostics.md) for the new offline review contract.

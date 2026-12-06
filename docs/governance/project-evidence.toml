@@ -1062,3 +1062,31 @@ roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
 approval_ref = "conversation:2026-11-18-next-autonomous-milestone-and-draft-prs"
 acceptance_refs = ["docs/architecture/decisions/0036-verification-scope.md"]
 evidence_refs = ["tests/test_verification_scope.py", "docs/governance/verification-scope-validation.md"]
+
+[[research_decisions]]
+id = "RD-EXPORT-DIAGNOSTICS"
+disposition = "adopted"
+source_refs = ["docs/governance/export-diagnostics-direction.md"]
+design_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+
+[[requirements]]
+id = "REQ-EXPORT-DIAGNOSTICS"
+statement = "Export diagnostics with bounded input and explicit evidence semantics."
+status = "implemented"
+objective_ids = ["OBJ-PORTABLE-EXPERIMENTS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+design_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+risk_refs = ["docs/export-diagnostics.md"]
+implementation_refs = ["src/simweave/verification_diagnostic.py", "src/simweave/plan_bundle_cli.py"]
+verification_refs = ["tests/test_verification_diagnostic.py"]
+validation_refs = ["docs/governance/export-diagnostics-validation.md"]
+
+[[work_items]]
+id = "SW-EXPORT-DIAGNOSTICS"
+title = "Export diagnostics"
+status = "verified"
+requirement_ids = ["REQ-EXPORT-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-06-next-autonomous-milestone-and-draft-prs"
+acceptance_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+evidence_refs = ["tests/test_verification_diagnostic.py", "docs/governance/export-diagnostics-validation.md"]

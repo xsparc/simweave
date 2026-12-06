@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "error": {
+      "const": "verification_failed",
+      "title": "Error",
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "bundle",
+        "identity",
+        "sources",
+        "html",
+        "csv"
+      ],
+      "title": "Stage",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "error",
+    "stage"
+  ],
+  "title": "BundleVerificationDiagnostic",
+  "type": "object"
+}

@@ -186,3 +186,8 @@ coverage and registry links during SW038. Static traceability validation and the
 full local suite passed. Renewed the review date through 2026-12-16. Historical
 live ROS/container/S3/PostgreSQL evidence was not rerun or recertified; optional
 local skips remain explicit and existing historical evidence retains its dates.
+
+## SW-EXPORT-DIAGNOSTICS: Export diagnostics (2026-12-06)
+
+Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
+Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
