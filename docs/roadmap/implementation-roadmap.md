@@ -278,3 +278,8 @@ Verification: `docs/governance/identity-record-check-validation.md`. Next five t
 
 Implemented `docs/architecture/decisions/0036-verification-scope.md`. Workflow: `docs/verification-scope.md`.
 Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `docs/next-milestone.md`.
+
+## SW-EXPORT-DIAGNOSTICS: Export diagnostics (2026-12-06)
+
+Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
+Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.

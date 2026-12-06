@@ -26,6 +26,7 @@ from simweave.plan_bundle import (
 )
 from simweave.sweep_diff import render_plan_diff, render_plan_diff_csv
 from simweave.sweeps import Sweep
+from simweave.verification_diagnostic import BundleVerificationDiagnostic
 from simweave.verification_response import (
     MAX_VERIFICATION_RESPONSE_BYTES,
     BundleVerificationResponse,
@@ -34,6 +35,9 @@ from simweave.verification_response import (
 
 
 def register(commands):
+    commands.add_parser(
+        "sweep-bundle-diagnostic-schema", help="print the fixed export failure schema"
+    )
     identity_check = commands.add_parser(
         "sweep-bundle-identity-check", help="Validate an identity record without matching a bundle"
     )
@@ -163,7 +167,11 @@ def verify_exports(args):
             raise
         # Only static stage names are reported; never output exceptions or input paths.
         print(
-            json.dumps({"schema_version": 1, "error": "verification_failed", "stage": stage}),
+            json.dumps(
+                BundleVerificationDiagnostic(
+                    schema_version=1, error="verification_failed", stage=stage
+                ).model_dump()
+            ),
             file=sys.stderr,
         )
         return 2
@@ -171,6 +179,9 @@ def verify_exports(args):
 
 
 def dispatch(args):
+    if args.command == "sweep-bundle-diagnostic-schema":
+        print(json.dumps(BundleVerificationDiagnostic.model_json_schema(), indent=2))
+        return 0
     if args.command in {
         "sweep-bundle-verify-html",
         "sweep-bundle-verify-csv",
