@@ -290,3 +290,9 @@ Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `
 
 Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
 Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## Validate saved export diagnostics
+
+Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.
+
+See `docs/architecture/decisions/0038-saved-export-diagnostics.md` for the evidence boundary.
