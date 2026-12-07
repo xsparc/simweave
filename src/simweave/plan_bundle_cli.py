@@ -26,7 +26,7 @@ from simweave.plan_bundle import (
 )
 from simweave.sweep_diff import render_plan_diff, render_plan_diff_csv
 from simweave.sweeps import Sweep
-from simweave.verification_diagnostic import BundleVerificationDiagnostic
+from simweave.verification_diagnostic import BundleVerificationDiagnostic, check_diagnostic_file
 from simweave.verification_response import (
     MAX_VERIFICATION_RESPONSE_BYTES,
     BundleVerificationResponse,
@@ -35,6 +35,10 @@ from simweave.verification_response import (
 
 
 def register(commands):
+    diagnostic_check = commands.add_parser(
+        "sweep-bundle-diagnostic-check", help="validate a saved export diagnostic's format only"
+    )
+    diagnostic_check.add_argument("path", type=Path)
     commands.add_parser(
         "sweep-bundle-diagnostic-schema", help="print the fixed export failure schema"
     )
@@ -179,6 +183,18 @@ def verify_exports(args):
 
 
 def dispatch(args):
+    if args.command == "sweep-bundle-diagnostic-check":
+        check_diagnostic_file(args.path)
+        print(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "valid": True,
+                    "interpretation": "verification_diagnostic_validity_only",
+                }
+            )
+        )
+        return 0
     if args.command == "sweep-bundle-diagnostic-schema":
         print(json.dumps(BundleVerificationDiagnostic.model_json_schema(), indent=2))
         return 0

@@ -191,3 +191,9 @@ local skips remain explicit and existing historical evidence retains its dates.
 
 Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
 Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## 2026-12-08: Validate saved export diagnostics
+
+SW-SAVED-DIAGNOSTICS extends the offline workflow. Design: `docs/architecture/decisions/0038-saved-export-diagnostics.md`.
+Observed checks and limits: `docs/governance/saved-export-diagnostics-validation.md`.
+Draft review remains pending; historical evidence is unchanged.
