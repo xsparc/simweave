@@ -49,8 +49,8 @@ class PlanSnapshot(Contract):
         return self
 
 
-class PlanDifference(Contract):
-    schema_version: Literal[1] = 1
+class _DifferenceFields(Contract):
+    schema_version: int
     before: PlanSnapshot
     after: PlanSnapshot
     runs_delta: int = Field(ge=-MAX_SUITE_RUNS, le=MAX_SUITE_RUNS)
@@ -89,6 +89,10 @@ class PlanDifference(Contract):
         return self
 
 
+class PlanDifference(_DifferenceFields):
+    schema_version: Literal[1] = 1
+
+
 class AdapterDifference(Contract):
     adapter: Adapter
     before_runs: int = Field(ge=0, le=MAX_SUITE_RUNS)
@@ -112,7 +116,7 @@ class AdapterDifference(Contract):
         return self
 
 
-class PlanDifferenceV2(PlanDifference):
+class PlanDifferenceV2(_DifferenceFields):
     schema_version: Literal[2] = 2
     adapter_deltas: list[AdapterDifference] = Field(min_length=1, max_length=3)
 
@@ -148,7 +152,9 @@ def _snapshot(source: Sweep) -> PlanSnapshot:
     )
 
 
-def compare_plans(before: Sweep, after: Sweep, *, schema_version: int = 1) -> PlanDifference:
+def compare_plans(
+    before: Sweep, after: Sweep, *, schema_version: int = 1
+) -> PlanDifference | PlanDifferenceV2:
     """Revalidate both sources and generated suites before producing any report."""
     if type(schema_version) is not int or schema_version not in (1, 2):
         raise ValueError("unsupported comparison version")
@@ -181,7 +187,7 @@ def compare_plans(before: Sweep, after: Sweep, *, schema_version: int = 1) -> Pl
     )
 
 
-def verify_plan_diff(before: Sweep, after: Sweep, raw: bytes) -> PlanDifference:
+def verify_plan_diff(before: Sweep, after: Sweep, raw: bytes) -> PlanDifference | PlanDifferenceV2:
     """Check retained source consistency; not a signature or execution attestation."""
     if len(raw) > 65_536:
         raise ValueError("plan comparison exceeds 64 KiB")
@@ -200,6 +206,7 @@ def verify_plan_diff(before: Sweep, after: Sweep, raw: bytes) -> PlanDifference:
 
 def render_plan_diff_csv(before: Sweep, after: Sweep) -> str:
     result = compare_plans(before, after, schema_version=2)
+    assert isinstance(result, PlanDifferenceV2)
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
     writer.writerow(

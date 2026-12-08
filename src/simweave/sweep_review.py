@@ -60,7 +60,7 @@ def summarize(sweep: Sweep, report: SuiteReport) -> SweepReview:
     points = []
     for scenario in expected.scenarios:
         data = scenario.model_dump()
-        parameters = {}
+        parameters: dict[str, float] = {}
         for axis in sweep.axes:
             section, field = axis.field.split(".")
             parameters[axis.field] = data[section][field]

@@ -291,3 +291,7 @@ Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic rea
 Acceptance: All five stages round-trip; oversized, duplicate, unknown, unsupported, malformed and nonregular inputs fail without input echo. Input bytes remain unchanged. The command never invokes bundle readers or verification.
 
 Design: `docs/architecture/decisions/0038-saved-export-diagnostics.md`. Evidence: `docs/governance/saved-export-diagnostics-validation.md`.
+
+## Rerun a single regression pair
+
+Pass either original case ID to `suite --pair` with the original suite file. See [verification](../../tests/test_regression.py).

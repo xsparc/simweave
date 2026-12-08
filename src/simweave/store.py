@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import json
 import sqlite3
 import time
@@ -118,7 +119,7 @@ class Store:
             ).fetchone()
             return self.public(row) if row else None
 
-    def list(self, tenant: str, limit: int = 30, before: str | None = None) -> list[dict]:
+    def list(self, tenant: str, limit: int = 30, before: str | None = None) -> builtins.list[dict]:
         with self.connect() as db:
             boundary = (
                 db.execute(
@@ -184,7 +185,7 @@ class Store:
             )
             return {"id": row["id"], "scenario": Scenario.model_validate_json(row["scenario"])}
 
-    def append(self, identifier: str, worker: str, samples: list[Sample]) -> None:
+    def append(self, identifier: str, worker: str, samples: builtins.list[Sample]) -> None:
         now = time.time()
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -222,7 +223,7 @@ class Store:
 
     def samples(
         self, tenant: str, identifier: str, after: int = -1, limit: int = 1000
-    ) -> list[dict]:
+    ) -> builtins.list[dict]:
         with self.connect() as db:
             rows = db.execute(
                 "SELECT s.payload FROM samples s JOIN runs r ON r.id=s.run_id "

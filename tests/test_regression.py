@@ -74,6 +74,36 @@ def test_matrix_expansion_and_seed_controller_overrides():
     ]
 
 
+def test_select_pair_preserves_expanded_inputs_and_gates():
+    suite = contract(scenarios=[{"name": "A"}, {"name": "B"}], adapters=["mujoco", "reference"])
+    full = list(suite.expand())
+    for index, (case_id, _, _) in enumerate(full):
+        pair, ids = suite.select_pair(case_id)
+        start = index - index % 2
+        assert ids == [row[0] for row in full[start : start + 2]]
+        assert [row[1:] for row in pair.expand()] == [row[1:] for row in full[start : start + 2]]
+        assert pair.regression_gates == suite.regression_gates
+
+
+def test_cli_reruns_one_pair_with_source_identity_and_original_failure(tmp_path):
+    suite = contract(candidate={"kp": 0.0, "kd": 0.0})
+    source, out = tmp_path / "suite.json", tmp_path / "rerun"
+    source.write_text(suite.model_dump_json())
+    args = ["suite", str(source), "--output", str(out), "--pair"]
+    assert main([*args, "case-0999"]) == 2
+    assert not out.exists()
+    assert main([*args, "case-0003"]) == 1
+    report = SuiteReport.model_validate_json((out / "report.json").read_bytes())
+    assert [c.scenario.seed for c in report.cases] == [2, 2]
+    assert len(review(report).pairs) == 1
+    assert json.loads((out / "pair-source.json").read_text()) == {
+        "source_suite_digest": suite.digest(),
+        "source_case_ids": ["case-0002", "case-0003"],
+        "selected_suite_digest": report.suite_digest,
+    }
+    assert main([*args, "case-0003"]) == 2
+
+
 @pytest.mark.parametrize("candidate,expected", [({}, 0), ({"kp": 0.0, "kd": 0.0}, 1)])
 def test_cli_reports_replay_and_junit_with_real_gate_failure(tmp_path, candidate, expected):
     suite = contract(candidate=candidate)

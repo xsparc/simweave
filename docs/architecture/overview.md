@@ -296,3 +296,7 @@ Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned 
 Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.
 
 See `docs/architecture/decisions/0038-saved-export-diagnostics.md` for the evidence boundary.
+
+## Rerun a single regression pair
+
+Pass either original case ID to `suite --pair` with the original suite file. The runner executes the two controllers for that scenario, seed, and adapter under the original gates. The focused run has its own suite digest and case numbering. `pair-source.json` maps these results to the source suite digest and original baseline/candidate IDs. Runtime differences can still change the result.
