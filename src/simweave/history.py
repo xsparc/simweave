@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator
 
 from simweave.bundles import MAX_TOTAL, read_bundle
-from simweave.contracts import canonical
+from simweave.contracts import Contract, canonical
 from simweave.provenance import Digest, Environment
 from simweave.statistics import DecisionPolicy, Role, StatisticalReport, Versioned, analyze
 from simweave.suites import SuiteReport
@@ -26,7 +26,7 @@ MAX_COMPARISONS = 1000
 MAX_SNAPSHOT = 4 * 1024 * 1024 + 8192
 
 
-def digest(value: Versioned) -> str:
+def digest(value: Contract) -> str:
     return hashlib.sha256(canonical(value.model_dump()).encode()).hexdigest()
 
 
@@ -210,6 +210,7 @@ def change_baseline(
         if restore is not None:
             old = _event(connection, restore)
             build, policy = old.build, old.policy
+        assert build is not None and policy is not None  # Validated promotion or loaded rollback.
         target = _build(connection, build)
         if any(
             c.summary is None or not c.summary.result.passed

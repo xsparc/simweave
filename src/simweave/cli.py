@@ -71,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     suite = commands.add_parser("suite", help="run a bounded baseline/candidate regression matrix")
     suite.add_argument("path", type=Path)
     suite.add_argument("--output", required=True, type=Path)
+    suite.add_argument("--pair", metavar="CASE_ID", help="rerun both controllers for this case")
     suite.add_argument("--source-revision", help="explicit 40-character Git commit (provenance)")
     suite.add_argument("--image-id", help="explicit local sha256 Docker image ID (provenance)")
     report = commands.add_parser("report", help="convert a suite JSON report to standalone HTML")
@@ -315,12 +316,25 @@ def main(argv: list[str] | None = None) -> int:
             if args.path.stat().st_size > 65_536:
                 raise ValueError("suite input exceeds 64 KiB")
             contract = Suite.model_validate_json(args.path.read_bytes())
+            selection = None
+            if args.pair is not None:
+                source_digest = contract.digest()
+                contract, original_ids = contract.select_pair(args.pair)
+                selection = {
+                    "source_suite_digest": source_digest,
+                    "source_case_ids": original_ids,
+                    "selected_suite_digest": contract.digest(),
+                }
             report = execute_suite(
                 contract,
                 args.output,
                 environment=capture(args.source_revision, args.image_id),
             )
             result = review(report)
+            if selection is not None:
+                (args.output / "pair-source.json").write_text(
+                    canonical(selection), encoding="utf-8"
+                )
             print(
                 canonical(
                     {

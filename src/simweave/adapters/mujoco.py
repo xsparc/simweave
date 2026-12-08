@@ -9,6 +9,7 @@ class MujocoSimulator:
     def __init__(self):
         import mujoco
 
+        self.data = self.model = None
         self.mj = mujoco
         self.version = mujoco.__version__
 
@@ -32,6 +33,8 @@ class MujocoSimulator:
         return float(self.data.qpos[0]), float(self.data.qvel[0])
 
     def step(self, force: float) -> tuple[float, float]:
+        if self.data is None or self.model is None:
+            raise RuntimeError("MuJoCo requires reset before stepping")
         self.data.ctrl[0] = force
         self.mj.mj_step(self.model, self.data)
         return float(self.data.qpos[0]), float(self.data.qvel[0])

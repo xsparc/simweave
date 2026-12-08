@@ -93,6 +93,24 @@ class Suite(Contract):
     def digest(self):
         return hashlib.sha256(canonical(self.model_dump()).encode()).hexdigest()
 
+    def select_pair(self, case_id: str) -> tuple[Suite, list[str]]:
+        """Resolve either member to its original baseline/candidate experiment."""
+        cases = iter(self.expand())
+        for baseline, candidate in zip(cases, cases, strict=True):
+            ids = [baseline[0], candidate[0]]
+            if case_id in ids:
+                selected = baseline[2]
+                # Use the original scenario template, before controller and seed overrides.
+                template = next(s for s in self.scenarios if s.name == selected.name)
+                data = self.model_dump()
+                data.update(
+                    scenarios=[template.model_dump()],
+                    adapters=[selected.adapter],
+                    seeds=[selected.seed],
+                )
+                return Suite.model_validate(data), ids
+        raise ValueError("case does not belong to the supplied suite")
+
 
 class CaseResult(Contract):
     id: str = Field(pattern=r"^case-[0-9]{4}$")
@@ -147,20 +165,20 @@ class SuiteReview(Contract):
     schema_version: int = Field(default=1, ge=1, le=1)
     name: str
     suite_digest: str
-    exit_code: int
+    exit_code: Literal[0, 1, 2]
     pairs: list[PairReview]
 
 
 def review(report: SuiteReport) -> SuiteReview:
     pairs = []
-    exit_code = 0
+    exit_code: Literal[0, 1, 2] = 0
     for baseline, candidate in zip(report.cases[::2], report.cases[1::2], strict=True):
         comparison = None
         error = None
         if baseline.summary and candidate.summary:
             comparison = compare(baseline.summary, candidate.summary, report.suite.regression_gates)
-            if not comparison.passed:
-                exit_code = max(exit_code, 1)
+            if not comparison.passed and exit_code == 0:
+                exit_code = 1
         else:
             error = "; ".join(f"{c.role}: {c.error}" for c in (baseline, candidate) if c.error)
             exit_code = 2
@@ -194,7 +212,7 @@ def write_junit(report: SuiteReport, path: Path) -> None:
         if case.error:
             ET.SubElement(node, "error", message=case.error, type=case.error)
             errors += 1
-        elif not case.summary.result.passed:
+        elif case.summary is not None and not case.summary.result.passed:
             failed = [g.metric for g in case.summary.result.gates if not g.passed]
             ET.SubElement(node, "failure", message="Quality gates failed: " + ", ".join(failed))
             failures += 1

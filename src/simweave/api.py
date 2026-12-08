@@ -244,7 +244,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(409, "recording integrity check failed") from None
             summaries.append(RunSummary(scenario=scenario, result=result, trajectory=trajectory))
         try:
-            return compare(*summaries)
+            baseline_summary, candidate_summary = summaries
+            return compare(baseline_summary, candidate_summary)
         except ValueError:
             raise HTTPException(
                 422, "Compare runs with matching inputs except controller tuning and name"

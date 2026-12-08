@@ -7,6 +7,7 @@ import time
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 import jwt
+from jwt.utils import base64url_decode
 
 from simweave.config import CatalogPrincipal, OIDCSettings
 
@@ -112,9 +113,9 @@ class OIDCVerifier:
             parts = token.split(".")
             if len(parts) != 3:
                 raise InvalidToken("invalid token format")
-            header = json.loads(jwt.utils.base64url_decode(parts[0]), object_pairs_hook=_unique)
+            header = json.loads(base64url_decode(parts[0]), object_pairs_hook=_unique)
             # Reject duplicate payload keys before the library verifies the signed bytes.
-            json.loads(jwt.utils.base64url_decode(parts[1]), object_pairs_hook=_unique)
+            json.loads(base64url_decode(parts[1]), object_pairs_hook=_unique)
             keycloak = self.settings.token_profile == "keycloak"
             types = ("jwt",) if keycloak else ("at+jwt", "application/at+jwt")
             client_claim = "azp" if keycloak else "client_id"
