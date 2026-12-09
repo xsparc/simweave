@@ -105,7 +105,9 @@ def test_review_input_limit(tmp_path, capsys):
 def test_export_diagnostic_schema_matches_cli_and_closes_stage_enum(tmp_path, capsys):
     assert main(["sweep-bundle-diagnostic-schema"]) == 0
     schema = json.loads(capsys.readouterr().out)
-    assert schema == json.loads(Path("schemas/bundle-export-diagnostic.schema.json").read_text())
+    assert schema == json.loads(
+        Path("schemas/bundle-verification-diagnostic.schema.json").read_text()
+    )
     assert schema["additionalProperties"] is False
     assert schema["properties"]["stage"]["enum"] == ["bundle", "identity", "sources", "html", "csv"]
     assert (

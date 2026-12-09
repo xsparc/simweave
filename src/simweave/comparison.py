@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import cast
 
 from pydantic import Field
 
@@ -115,11 +116,11 @@ def compare(
     metrics = [
         MetricDelta(
             metric=key,
-            baseline=value,
+            baseline=baseline.result.metrics[key],
             candidate=candidate.result.metrics[key],
-            delta=candidate.result.metrics[key] - value,
+            delta=candidate.result.metrics[key] - baseline.result.metrics[key],
         )
-        for key, value in baseline.result.metrics.items()
+        for key in cast(Iterable[MetricName], baseline.result.metrics)
     ]
     regression = [
         RegressionResult(

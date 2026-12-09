@@ -276,5 +276,25 @@ Verification: `docs/governance/identity-record-check-validation.md`. Next five t
 
 ## SW038: Verification scope (2026-11-18)
 
+The outstanding saved-response review draft is reconciled with the merged
+diagnostic schema. [Acceptance and validation](../governance/saved-review-reconciliation.md).
+
 Implemented `docs/architecture/decisions/0036-verification-scope.md`. Workflow: `docs/verification-scope.md`.
 Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `docs/next-milestone.md`.
+
+## SW-EXPORT-DIAGNOSTICS: Export diagnostics (2026-12-06)
+
+Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
+Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## SW-SAVED-DIAGNOSTICS: Validate saved export diagnostics
+
+Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.
+
+Acceptance: All five stages round-trip; oversized, duplicate, unknown, unsupported, malformed and nonregular inputs fail without input echo. Input bytes remain unchanged. The command never invokes bundle readers or verification.
+
+Design: `docs/architecture/decisions/0038-saved-export-diagnostics.md`. Evidence: `docs/governance/saved-export-diagnostics-validation.md`.
+
+## Rerun a single regression pair
+
+Pass either original case ID to `suite --pair` with the original suite file. See [verification](../../tests/test_regression.py).

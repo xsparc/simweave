@@ -283,5 +283,24 @@ Verification: `docs/governance/identity-record-check-validation.md`. Next five t
 
 ## SW038: Verification scope (2026-11-18)
 
+Saved responses can be reviewed together through
+`sweep-bundle-verification-review`. Its aggregate claim policy is described in
+[verification scope](../verification-scope.md); it never establishes new evidence.
+
 Implemented `docs/architecture/decisions/0036-verification-scope.md`. Workflow: `docs/verification-scope.md`.
 Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `docs/next-milestone.md`.
+
+## SW-EXPORT-DIAGNOSTICS: Export diagnostics (2026-12-06)
+
+Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
+Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## Validate saved export diagnostics
+
+Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.
+
+See `docs/architecture/decisions/0038-saved-export-diagnostics.md` for the evidence boundary.
+
+## Rerun a single regression pair
+
+Pass either original case ID to `suite --pair` with the original suite file. The runner executes the two controllers for that scenario, seed, and adapter under the original gates. The focused run has its own suite digest and case numbering. `pair-source.json` maps these results to the source suite digest and original baseline/candidate IDs. Runtime differences can still change the result.

@@ -28,6 +28,6 @@
     "error",
     "stage"
   ],
-  "title": "ExportVerificationDiagnostic",
+  "title": "BundleVerificationDiagnostic",
   "type": "object"
 }

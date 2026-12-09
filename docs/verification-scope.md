@@ -70,7 +70,7 @@ evidence; rerun verification against separately retained inputs for that.
 ### Export failure diagnostics
 
 `simweave sweep-bundle-diagnostic-schema` prints the closed version 1
-[diagnostic schema](../schemas/bundle-export-diagnostic.schema.json).
+[diagnostic schema](../schemas/bundle-verification-diagnostic.schema.json).
 Use `--diagnostics` on `sweep-bundle-verify-html`, `sweep-bundle-verify-csv`,
 or `sweep-bundle-verify-exports`. On exit 2 the command emits only the first
 failed verification stage on stderr: `bundle`, `identity`, `sources`, `html`,

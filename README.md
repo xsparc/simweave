@@ -247,3 +247,13 @@ See [Independent review example](docs/independent-review-example.md) for the por
 [Identity record check](docs/identity-record-check.md) documents the portable review commands and their limits.
 
 [Verification scope](docs/verification-scope.md) documents the new behavior and limits.
+
+See [export diagnostics](docs/export-diagnostics.md) for the new offline review contract.
+
+## Rerun a single regression pair
+
+Pass either original case ID to `suite --pair` with the original suite file. The runner executes the two controllers for that scenario, seed, and adapter under the original gates. The focused run has its own suite digest and case numbering. `pair-source.json` maps these results to the source suite digest and original baseline/candidate IDs. Runtime differences can still change the result.
+
+```sh
+simweave suite results/suite.json --pair case-0003 --output focused-run
+```

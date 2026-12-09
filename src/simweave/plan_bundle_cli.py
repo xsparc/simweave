@@ -26,10 +26,10 @@ from simweave.plan_bundle import (
 )
 from simweave.sweep_diff import render_plan_diff, render_plan_diff_csv
 from simweave.sweeps import Sweep
+from simweave.verification_diagnostic import BundleVerificationDiagnostic, check_diagnostic_file
 from simweave.verification_response import (
     MAX_VERIFICATION_RESPONSE_BYTES,
     BundleVerificationResponse,
-    ExportVerificationDiagnostic,
     read_bundle_verification_response,
 )
 from simweave.verification_review import register as register_verification_review
@@ -38,6 +38,13 @@ from simweave.verification_review import review as review_verification_responses
 
 def register(commands):
     register_verification_review(commands)
+    diagnostic_check = commands.add_parser(
+        "sweep-bundle-diagnostic-check", help="validate a saved export diagnostic's format only"
+    )
+    diagnostic_check.add_argument("path", type=Path)
+    commands.add_parser(
+        "sweep-bundle-diagnostic-schema", help="print the fixed export failure schema"
+    )
     identity_check = commands.add_parser(
         "sweep-bundle-identity-check", help="Validate an identity record without matching a bundle"
     )
@@ -48,9 +55,6 @@ def register(commands):
         help="validate a verification response without running verification",
     )
     verification_check.add_argument("path", type=Path)
-    commands.add_parser(
-        "sweep-bundle-diagnostic-schema", help="print the export failure diagnostic schema"
-    )
     commands.add_parser("sweep-bundle-schema", help="print the plan-review bundle schema")
     commands.add_parser(
         "sweep-bundle-verification-schema", help="print the bundle verification response schema"
@@ -171,7 +175,7 @@ def verify_exports(args):
         # Only static stage names are reported; never output exceptions or input paths.
         print(
             json.dumps(
-                ExportVerificationDiagnostic(
+                BundleVerificationDiagnostic(
                     schema_version=1, error="verification_failed", stage=stage
                 ).model_dump()
             ),
@@ -184,8 +188,20 @@ def verify_exports(args):
 def dispatch(args):
     if args.command == "sweep-bundle-verification-review":
         return review_verification_responses(args)
+    if args.command == "sweep-bundle-diagnostic-check":
+        check_diagnostic_file(args.path)
+        print(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "valid": True,
+                    "interpretation": "verification_diagnostic_validity_only",
+                }
+            )
+        )
+        return 0
     if args.command == "sweep-bundle-diagnostic-schema":
-        print(json.dumps(ExportVerificationDiagnostic.model_json_schema(), indent=2))
+        print(json.dumps(BundleVerificationDiagnostic.model_json_schema(), indent=2))
         return 0
     if args.command in {
         "sweep-bundle-verify-html",

@@ -47,6 +47,8 @@ class GazeboSimulator:
 
     def _call(self, service: str, fields: dict) -> dict:
         try:
+            if self.transport is None:
+                raise RuntimeError("Gazebo transport is not ready")
             response = self.transport.call(service, fields, self.timeout)
             if response.get("result") not in (
                 {1, 101} if service == "set_simulation_state" else {1}

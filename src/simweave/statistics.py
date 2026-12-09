@@ -117,7 +117,7 @@ class GroupDecision(Contract):
 
 class StatisticalReport(Versioned):
     algorithm: Literal["paired-percentile-mean-v1"] = "paired-percentile-mean-v1"
-    confidence_level: Literal[0.95] = 0.95
+    confidence_level: float = Field(default=0.95, ge=0.95, le=0.95)
     minimum_pairs: Literal[30] = 30
     policy: DecisionPolicy
     policy_digest: Digest
@@ -135,7 +135,7 @@ class StatisticalReport(Versioned):
     warnings: list[str]
 
 
-def _rows(report: SuiteReport, role: Role) -> dict[tuple[str, str, int], CaseResult]:
+def _rows(report: SuiteReport, role: Role) -> dict[tuple[str, Adapter, int], CaseResult]:
     # Revalidate even model_copy callers; a summary is evidence only after bundle validation.
     report = SuiteReport.model_validate(report.model_dump())
     return {

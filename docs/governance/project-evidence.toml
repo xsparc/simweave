@@ -1062,3 +1062,84 @@ roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
 approval_ref = "conversation:2026-11-18-next-autonomous-milestone-and-draft-prs"
 acceptance_refs = ["docs/architecture/decisions/0036-verification-scope.md"]
 evidence_refs = ["tests/test_verification_scope.py", "docs/governance/verification-scope-validation.md"]
+
+[[research_decisions]]
+id = "RD-EXPORT-DIAGNOSTICS"
+disposition = "adopted"
+source_refs = ["docs/governance/export-diagnostics-direction.md"]
+design_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+
+[[requirements]]
+id = "REQ-EXPORT-DIAGNOSTICS"
+statement = "Export diagnostics with bounded input and explicit evidence semantics."
+status = "implemented"
+objective_ids = ["OBJ-PORTABLE-EXPERIMENTS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+design_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+risk_refs = ["docs/export-diagnostics.md"]
+implementation_refs = ["src/simweave/verification_diagnostic.py", "src/simweave/plan_bundle_cli.py"]
+verification_refs = ["tests/test_verification_diagnostic.py"]
+validation_refs = ["docs/governance/export-diagnostics-validation.md"]
+
+[[work_items]]
+id = "SW-EXPORT-DIAGNOSTICS"
+title = "Export diagnostics"
+status = "verified"
+requirement_ids = ["REQ-EXPORT-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-06-next-autonomous-milestone-and-draft-prs"
+acceptance_refs = ["docs/architecture/decisions/0037-export-diagnostics.md"]
+evidence_refs = ["tests/test_verification_diagnostic.py", "docs/governance/export-diagnostics-validation.md"]
+
+[[requirements]]
+id = "REQ-SW-SAVED-DIAGNOSTICS"
+statement = "Detect malformed saved export diagnostics without reopening bundles or simulation inputs."
+status = "implemented"
+objective_ids = ["OBJ-PORTABLE-EXPERIMENTS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+design_refs = ["docs/architecture/decisions/0038-saved-export-diagnostics.md"]
+implementation_refs = ["src/simweave/verification_diagnostic.py", "src/simweave/plan_bundle_cli.py"]
+verification_refs = ["tests/test_diagnostic_check.py", "tests/test_verification_diagnostic.py"]
+validation_refs = ["docs/governance/saved-export-diagnostics-validation.md"]
+risk_refs = ["docs/saved-export-diagnostics.md"]
+
+[[work_items]]
+id = "SW-SAVED-DIAGNOSTICS"
+title = "Validate saved export diagnostics"
+status = "verified"
+requirement_ids = ["REQ-SW-SAVED-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-07-next-milestone-draft-prs"
+acceptance_refs = ["docs/architecture/decisions/0038-saved-export-diagnostics.md"]
+evidence_refs = ["tests/test_diagnostic_check.py", "tests/test_verification_diagnostic.py", "docs/governance/saved-export-diagnostics-validation.md"]
+
+[[research_decisions]]
+id = "RD-SW-SAVED-DIAGNOSTICS"
+disposition = "adopted"
+source_refs = ["docs/governance/saved-export-diagnostics-direction.json"]
+source_urls = ["https://json-schema.org/understanding-json-schema/reference/object"]
+observed_on = "2026-12-08"
+reviewed_on = "2026-12-08"
+review_due = "2027-01-08"
+design_refs = ["docs/architecture/decisions/0038-saved-export-diagnostics.md"]
+decision_ref = "docs/architecture/decisions/0038-saved-export-diagnostics.md"
+
+[[work_items]]
+id = "SW-PAIR-RERUN"
+title = "Rerun a single regression pair"
+status = "verified"
+requirement_ids = ["REQ-REGRESSION-COMPARISON"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-08-portfolio-milestones"
+acceptance_refs = ["docs/architecture/overview.md"]
+evidence_refs = ["tests/test_regression.py"]
+
+[[work_items]]
+id = "SW-SAVED-REVIEW-RECONCILIATION"
+title = "Reconcile saved verification review with current contracts"
+status = "verified"
+requirement_ids = ["REQ-SW-SAVED-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-09-complete-portfolio-sweep"
+acceptance_refs = ["docs/governance/saved-review-reconciliation.md"]
+evidence_refs = ["tests/test_verification_review.py", "tests/test_verification_diagnostic.py", "docs/governance/saved-review-reconciliation.md"]

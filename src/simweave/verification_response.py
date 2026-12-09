@@ -35,16 +35,3 @@ def read_bundle_verification_response(raw: bytes) -> BundleVerificationResponse:
     except ValueError:
         # JSON and model errors may include untrusted field names or values.
         raise ValueError("invalid bundle verification response") from None
-
-
-class ExportVerificationDiagnostic(Contract):
-    schema_version: Literal[1]
-    error: Literal["verification_failed"]
-    stage: Literal["bundle", "identity", "sources", "html", "csv"]
-
-    @field_validator("schema_version", mode="before")
-    @classmethod
-    def exact_version_type(cls, value):
-        if type(value) is not int:
-            raise ValueError("incorrect export diagnostic version type")
-        return value

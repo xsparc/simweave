@@ -1,5 +1,10 @@
 # Design history
 
+## 2026-12-09: Reconcile saved-response review
+
+Draft #50 now shares the existing diagnostic model, schema and command
+registration. [Validation and limits](saved-review-reconciliation.md).
+
 2026-10-19, SW015: the next-milestone request continues delegated scope selection.
 ADR 0013 selects the earlier statistical calibration recommendation. The existing
 classifier now has a bounded offline experiment with explicit observed rates,
@@ -186,3 +191,14 @@ coverage and registry links during SW038. Static traceability validation and the
 full local suite passed. Renewed the review date through 2026-12-16. Historical
 live ROS/container/S3/PostgreSQL evidence was not rerun or recertified; optional
 local skips remain explicit and existing historical evidence retains its dates.
+
+## SW-EXPORT-DIAGNOSTICS: Export diagnostics (2026-12-06)
+
+Decision: `docs/architecture/decisions/0037-export-diagnostics.md`. Usage and limitations: `docs/export-diagnostics.md`.
+Evidence: `docs/governance/export-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## 2026-12-08: Validate saved export diagnostics
+
+SW-SAVED-DIAGNOSTICS extends the offline workflow. Design: `docs/architecture/decisions/0038-saved-export-diagnostics.md`.
+Observed checks and limits: `docs/governance/saved-export-diagnostics-validation.md`.
+Draft review remains pending; historical evidence is unchanged.

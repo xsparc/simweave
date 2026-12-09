@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f01eb5933d36433a0e89421cb8f0b7229c9c9c16",
+  "scanned_at": "2026-12-08",
+  "coverage": [
+    "focused next-milestone handoff and current GitHub PRs",
+    "existing offline producer/consumer contracts",
+    "primary specification and input/publication boundaries"
+  ],
+  "findings": [
+    {
+      "finding": "Detect malformed saved export diagnostics without reopening bundles or simulation inputs.",
+      "source_event_date": null,
+      "citations": [
+        "https://json-schema.org/understanding-json-schema/reference/object"
+      ],
+      "confidence": "high for the documented contract; demand is the saved handoff and maintainer request",
+      "relevance": "Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.",
+      "direction_alignment": "extends the existing offline boundary",
+      "opportunity_or_risk": "A valid record does not establish that the recorded failure occurred. No source, identity, export or simulator verification occurs. The checker uses available no-follow/nonblocking flags and checks the opened file; parent-directory replacement and hostile concurrent mutation are outside the stable operator-controlled-directory boundary.",
+      "engineering_cost": "bounded CLI/reader, regression tests and documentation; no dependency change",
+      "disposition": "adopt",
+      "roadmap_delta": "SW-SAVED-DIAGNOSTICS",
+      "verification_needed": "All five stages round-trip; oversized, duplicate, unknown, unsupported, malformed and nonregular inputs fail without input echo. Input bytes remain unchanged. The command never invokes bundle readers or verification."
+    }
+  ],
+  "overall_recommendation": "Add `sweep-bundle-diagnostic-check PATH` over the existing closed diagnostic reader. Admit at most 4096 bytes from a stable regular file, reject final symlinks and special files, and return fixed validity-only JSON. Preserve all five stage values and existing export commands.",
+  "evidence_gaps": [
+    "No independent reviewer result is claimed.",
+    "No new dependency advisory scan or physical-target validation was performed."
+  ]
+}
