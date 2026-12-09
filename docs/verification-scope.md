@@ -45,3 +45,35 @@ repeats the response's verification flags or grants them authority. Bad input
 exits 2 with a sanitized diagnostic and no success receipt. To verify artifacts
 or establish evidence scope, run the applicable verification command against
 independently retained evidence.
+
+### Review claims across saved responses
+
+```sh
+simweave sweep-bundle-verification-review baseline.json candidate.json \
+  --require-source-claim --require-identity-claim
+```
+
+The command accepts 1–32 explicitly named regular files and validates each
+against the existing closed response reader. It reports only four aggregate
+counts: neither claim, source only, identity only, and both. Repeated arguments
+count as separate review inputs, not separate evidence. It reads no artifacts
+named by a response, discovers no files, and does not execute verification.
+
+The optional flags require the corresponding claims in every valid response.
+Exit 0 means the requested claim policy passes; exit 1 means all responses were
+well-formed but at least one lacked a required claim. Both exits emit an aggregate
+with `interpretation: "saved_response_claims_only"`. Exit 2 means invalid input
+and emits no aggregate. The report never includes filenames or raw responses.
+Neither a well-formed claim nor a passing policy establishes independent
+evidence; rerun verification against separately retained inputs for that.
+
+### Export failure diagnostics
+
+`simweave sweep-bundle-diagnostic-schema` prints the closed version 1
+[diagnostic schema](../schemas/bundle-verification-diagnostic.schema.json).
+Use `--diagnostics` on `sweep-bundle-verify-html`, `sweep-bundle-verify-csv`,
+or `sweep-bundle-verify-exports`. On exit 2 the command emits only the first
+failed verification stage on stderr: `bundle`, `identity`, `sources`, `html`,
+or `csv`. That stage includes errors reading the corresponding input; it is
+not a root-cause classification. Successful output and CLI argument errors
+are unchanged.

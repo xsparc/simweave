@@ -32,9 +32,12 @@ from simweave.verification_response import (
     BundleVerificationResponse,
     read_bundle_verification_response,
 )
+from simweave.verification_review import register as register_verification_review
+from simweave.verification_review import review as review_verification_responses
 
 
 def register(commands):
+    register_verification_review(commands)
     diagnostic_check = commands.add_parser(
         "sweep-bundle-diagnostic-check", help="validate a saved export diagnostic's format only"
     )
@@ -183,6 +186,8 @@ def verify_exports(args):
 
 
 def dispatch(args):
+    if args.command == "sweep-bundle-verification-review":
+        return review_verification_responses(args)
     if args.command == "sweep-bundle-diagnostic-check":
         check_diagnostic_file(args.path)
         print(

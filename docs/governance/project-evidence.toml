@@ -1133,3 +1133,13 @@ roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
 approval_ref = "conversation:2026-12-08-portfolio-milestones"
 acceptance_refs = ["docs/architecture/overview.md"]
 evidence_refs = ["tests/test_regression.py"]
+
+[[work_items]]
+id = "SW-SAVED-REVIEW-RECONCILIATION"
+title = "Reconcile saved verification review with current contracts"
+status = "verified"
+requirement_ids = ["REQ-SW-SAVED-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-09-complete-portfolio-sweep"
+acceptance_refs = ["docs/governance/saved-review-reconciliation.md"]
+evidence_refs = ["tests/test_verification_review.py", "tests/test_verification_diagnostic.py", "docs/governance/saved-review-reconciliation.md"]

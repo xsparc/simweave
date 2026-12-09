@@ -283,6 +283,10 @@ Verification: `docs/governance/identity-record-check-validation.md`. Next five t
 
 ## SW038: Verification scope (2026-11-18)
 
+Saved responses can be reviewed together through
+`sweep-bundle-verification-review`. Its aggregate claim policy is described in
+[verification scope](../verification-scope.md); it never establishes new evidence.
+
 Implemented `docs/architecture/decisions/0036-verification-scope.md`. Workflow: `docs/verification-scope.md`.
 Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `docs/next-milestone.md`.
 
