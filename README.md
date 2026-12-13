@@ -257,3 +257,13 @@ Pass either original case ID to `suite --pair` with the original suite file. The
 ```sh
 simweave suite results/suite.json --pair case-0003 --output focused-run
 ```
+
+## Locate controller drift
+
+Run `simweave trajectory-diff results/evidence.zip --tolerance 0.01` after a
+suite. The command verifies the archive, then reports each pair's first step
+above the absolute position tolerance, earliest peak, number of samples above
+tolerance and longest consecutive run. It includes step zero and samples
+between preview points. Exit 0 means all pairs stayed within tolerance,
+1 means drift, and 2 means invalid evidence, invalid tolerance or a missing
+run. This independent criterion leaves the original suite gates unchanged.

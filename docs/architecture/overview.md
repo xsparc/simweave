@@ -300,3 +300,10 @@ See `docs/architecture/decisions/0038-saved-export-diagnostics.md` for the evide
 ## Rerun a single regression pair
 
 Pass either original case ID to `suite --pair` with the original suite file. The runner executes the two controllers for that scenario, seed, and adapter under the original gates. The focused run has its own suite digest and case numbering. `pair-source.json` maps these results to the source suite digest and original baseline/candidate IDs. Runtime differences can still change the result.
+
+## Full-resolution trajectory comparison
+
+`trajectory-diff` retains only bounded positions during the normal evidence
+verification pass. It compares contiguous synchronized steps after all member
+checks pass. Missing pairs remain explicit errors. The archive is never
+extracted and analysis does not require a simulator.

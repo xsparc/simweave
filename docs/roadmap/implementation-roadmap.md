@@ -295,3 +295,10 @@ Design: `docs/architecture/decisions/0038-saved-export-diagnostics.md`. Evidence
 ## Rerun a single regression pair
 
 Pass either original case ID to `suite --pair` with the original suite file. See [verification](../../tests/test_regression.py).
+
+## Full-resolution trajectory comparison
+
+`trajectory-diff` retains only bounded positions during the normal evidence
+verification pass. It compares contiguous synchronized steps after all member
+checks pass. Missing pairs remain explicit errors. The archive is never
+extracted and analysis does not require a simulator.
