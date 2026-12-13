@@ -39,15 +39,17 @@ def review(args):
     if not 1 <= len(args.responses) <= MAX_RESPONSES:
         raise ValueError("verification response count exceeds limit")
     counts = {"neither": 0, "source_only": 0, "identity_only": 0, "both": 0}
-    for path in args.responses:
+    misses: dict[str, list[int]] = {}
+    for position, path in enumerate(args.responses, start=1):
         response = read_bundle_verification_response(_read_regular(path))
         key = ("neither", "identity_only", "source_only", "both")[
             2 * response.source_checked + response.identity_checked
         ]
         counts[key] += 1
-    misses = (args.require_source_claim and counts["neither"] + counts["identity_only"] > 0) or (
-        args.require_identity_claim and counts["neither"] + counts["source_only"] > 0
-    )
+        if args.require_source_claim and not response.source_checked:
+            misses.setdefault("source", []).append(position)
+        if args.require_identity_claim and not response.identity_checked:
+            misses.setdefault("identity", []).append(position)
     print(
         json.dumps(
             {
@@ -57,6 +59,7 @@ def review(args):
                 "require_source_claim": args.require_source_claim,
                 "require_identity_claim": args.require_identity_claim,
                 "claim_policy_passed": not misses,
+                **({"missing_claim_positions": misses} if misses else {}),
                 "interpretation": "saved_response_claims_only",
             }
         )

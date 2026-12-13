@@ -36,3 +36,7 @@ Windows/Python 3.12.13, 2026-12-09:
 The existing platform/simulator Actions lanes qualify the published draft.
 Local results do not establish ROS, Gazebo, PostgreSQL, S3 or container behavior.
 Independent review remains pending.
+
+The December 13 reconciliation keeps trajectory checks independent of offline
+review. The CLI regression exercises split claims, repeated arguments and
+absent claims together. Positions disclose only order within the input batch.

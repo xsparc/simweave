@@ -77,3 +77,13 @@ failed verification stage on stderr: `bundle`, `identity`, `sources`, `html`,
 or `csv`. That stage includes errors reading the corresponding input; it is
 not a root-cause classification. Successful output and CLI argument errors
 are unchanged.
+
+### Locating failed requirements
+
+Each saved response must satisfy every requested claim on its own. On exit 1,
+`missing_claim_positions` maps each unmet requirement (`source` or `identity`)
+to one-based positions in the response arguments. Repeating an argument counts
+again. For a source-only result followed by an identity-only result, requiring
+both yields `{"source":[2],"identity":[1]}`. Use the positions to select inputs
+for a fresh verification. The review prints no filenames or claim contents.
+Successful reviews omit the field. Invalid inputs still yield no partial review.

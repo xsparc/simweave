@@ -1,0 +1,56 @@
+"""Locate controller divergence in every verified telemetry sample."""
+
+import math
+from pathlib import Path
+
+from simweave.bundles import read_positions
+from simweave.suites import review
+
+
+def separation(baseline: list[float], candidate: list[float], tolerance: float) -> dict:
+    if not math.isfinite(tolerance) or tolerance < 0 or not baseline:
+        raise ValueError("expected a finite nonnegative tolerance and a nonempty trace")
+    first = None
+    peak = 0.0
+    peak_step = longest = consecutive = count = 0
+    for step, (a, b) in enumerate(zip(baseline, candidate, strict=True)):
+        distance = abs(a - b)
+        if distance > peak:
+            peak, peak_step = distance, step
+        if distance > tolerance:
+            if first is None:
+                first = step
+            count += 1
+            consecutive += 1
+            longest = max(longest, consecutive)
+        else:
+            consecutive = 0
+    return {
+        "samples": len(baseline),
+        "peak": peak,
+        "peak_step": peak_step,
+        "first_exceeded_step": first,
+        "exceeded_samples": count,
+        "longest_run_samples": longest,
+    }
+
+
+def trajectory_diff(path: Path, tolerance: float) -> tuple[dict, int]:
+    if not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("invalid position tolerance")
+    report, tracks = read_positions(path)
+    pairs = []
+    code = 0
+    for pair in review(report).pairs:
+        left, right = pair.baseline_id, pair.candidate_id
+        stats = None
+        if pair.comparison is None:
+            code = 2
+        else:
+            stats = separation(tracks[left], tracks[right], tolerance)
+            if stats["exceeded_samples"] and code == 0:
+                code = 1
+        pairs.append(
+            {"baseline": left, "candidate": right, "error": pair.error, "separation": stats}
+        )
+    return {"suite_digest": report.suite_digest, "tolerance": tolerance, "pairs": pairs}, code

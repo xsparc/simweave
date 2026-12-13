@@ -121,3 +121,19 @@ def test_export_diagnostic_schema_matches_cli_and_closes_stage_enum(tmp_path, ca
         "error": "verification_failed",
         "stage": "bundle",
     }
+
+
+def test_requirements_cannot_be_combined_across_saved_results(tmp_path, capsys):
+    first = saved_response(tmp_path / "private-source", source=True)
+    second = saved_response(tmp_path / "private-identity", identity=True)
+    neither = saved_response(tmp_path / "private-empty")
+    args = ["sweep-bundle-verification-review", *map(str, [first, second, first, neither])]
+    assert main([*args, "--require-source-claim", "--require-identity-claim"]) == 1
+    captured = capsys.readouterr()
+    assert not captured.err and "private" not in captured.out
+    assert json.loads(captured.out)["missing_claim_positions"] == {
+        "source": [2, 4],
+        "identity": [1, 3, 4],
+    }
+    assert main([*args, "--require-source-claim"]) == 1
+    assert json.loads(capsys.readouterr().out)["missing_claim_positions"] == {"source": [2, 4]}

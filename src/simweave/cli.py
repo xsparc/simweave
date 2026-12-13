@@ -77,6 +77,13 @@ def main(argv: list[str] | None = None) -> int:
     report = commands.add_parser("report", help="convert a suite JSON report to standalone HTML")
     report.add_argument("path", type=Path)
     report.add_argument("--output", required=True, type=Path)
+    diff = commands.add_parser(
+        "trajectory-diff", help="locate position drift in verified suite telemetry"
+    )
+    diff.add_argument("path", type=Path)
+    diff.add_argument(
+        "--tolerance", type=float, required=True, help="maximum absolute position difference"
+    )
     bundle_check = commands.add_parser("bundle-check", help="verify bundle metadata and recordings")
     bundle_check.add_argument("path", type=Path)
     for name, help_text in (
@@ -280,6 +287,12 @@ def main(argv: list[str] | None = None) -> int:
             write_report(SuiteReport.model_validate_json(args.path.read_bytes()), args.output)
             print(canonical({"report_written": True, "provenance": "unknown"}))
             return 0
+        if args.command == "trajectory-diff":
+            from simweave.trajectory import trajectory_diff
+
+            drift, code = trajectory_diff(args.path, args.tolerance)
+            print(canonical(drift))
+            return code
         if args.command == "bundle-check":
             from simweave.bundles import read_bundle
 

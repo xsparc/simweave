@@ -141,6 +141,7 @@ def test_execution_errors_continue_and_are_not_skipped(tmp_path, monkeypatch, fa
     assert review(report).exit_code == 2
     assert [c.error for c in report.cases] == [category] * 2 + [None] * 2
     assert "private" not in report.model_dump_json()
+    assert main(["trajectory-diff", str(tmp_path / "out/evidence.zip"), "--tolerance", "0"]) == 2
     root = ET.parse(tmp_path / "out/junit.xml").getroot()
     assert root.get("errors") == "2"
 
@@ -246,3 +247,38 @@ def test_suite_schema_command(capsys):
     assert main(["suite-schema"]) == 0
     schema = json.loads(capsys.readouterr().out)
     assert schema["additionalProperties"] is False
+
+
+def test_separation_edges_and_earliest_ties():
+    from simweave.trajectory import separation
+
+    assert separation([0.0] * 6, [1, -2, 1, 2, -2, 0], 1) == {
+        "samples": 6,
+        "peak": 2,
+        "peak_step": 1,
+        "first_exceeded_step": 1,
+        "exceeded_samples": 3,
+        "longest_run_samples": 2,
+    }
+    with pytest.raises(ValueError):
+        separation([0], [0, 1], 0)
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_full_resolution_bundle_diff(tmp_path, capsys, changed):
+    suite = contract(candidate={"kp": 0.0, "kd": 0.0} if changed else {})
+    report = execute_suite(suite, tmp_path / "out")
+    evidence = tmp_path / "out/evidence.zip"
+    args = ["trajectory-diff", str(evidence), "--tolerance"]
+    assert main([*args, "0"]) == int(changed)
+    data = json.loads(capsys.readouterr().out)
+    assert len(data["pairs"]) == 2
+    stats = data["pairs"][0]["separation"]
+    assert stats["samples"] == report.cases[0].scenario.world.steps + 1 > 101
+    assert stats["first_exceeded_step"] == (1 if changed else None)
+    assert (stats["peak"] > 0) == changed
+    for invalid in ("nan", "inf", "-1"):
+        assert main([*args, invalid]) == 2
+    evidence.write_bytes(evidence.read_bytes()[:-1])
+    assert main([*args, "1"]) == 2
+    assert not capsys.readouterr().out

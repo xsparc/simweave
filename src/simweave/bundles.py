@@ -75,13 +75,26 @@ def write_bundle(report: SuiteReport, environment: Environment, directory: Path)
 
 
 def read_bundle(path: Path) -> tuple[Manifest, SuiteReport]:
+    return _verified(path, None)
+
+
+def read_positions(path: Path) -> tuple[SuiteReport, dict[str, list[float]]]:
+    """Collect bounded full-resolution data only from a successful verification."""
+    positions: dict[str, list[float]] = {}
+    _, report = _verified(path, positions)
+    return report, positions
+
+
+def _verified(path: Path, positions: dict[str, list[float]] | None) -> tuple[Manifest, SuiteReport]:
     try:
-        return _read_bundle(path)
+        return _read_bundle(path, positions)
     except (zipfile.BadZipFile, UnicodeError, EOFError, struct.error, zlib.error) as exc:
         raise ValueError("invalid bundle") from exc
 
 
-def _read_bundle(path: Path) -> tuple[Manifest, SuiteReport]:
+def _read_bundle(
+    path: Path, positions: dict[str, list[float]] | None
+) -> tuple[Manifest, SuiteReport]:
     size = path.stat().st_size
     if not 22 <= size <= MAX_TOTAL:
         raise ValueError("bundle exceeds size limit")
@@ -148,8 +161,9 @@ def _read_bundle(path: Path) -> tuple[Manifest, SuiteReport]:
                 raise ValueError("recording differs from report")
             keep, points = preview_steps(scenario.world.steps), []
             with archive.open(f"{case.id}/telemetry.jsonl") as raw, io.TextIOWrapper(raw) as stream:
+                track = positions.setdefault(case.id, []) if positions is not None else None
 
-                def samples(stream=stream, keep=keep, points=points):
+                def samples(stream=stream, keep=keep, points=points, track=track):
                     for line in stream:
                         sample = Sample.model_validate_json(line)
                         if sample.step in keep:
@@ -159,6 +173,8 @@ def _read_bundle(path: Path) -> tuple[Manifest, SuiteReport]:
                                 )
                             )
                         yield sample
+                        if track is not None:
+                            track.append(sample.position)
 
                 verify_recording(scenario, result, samples())
             if points != case.summary.trajectory:
