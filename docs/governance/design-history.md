@@ -1,5 +1,10 @@
 # Design history
 
+## 2026-12-09: Reconcile saved-response review
+
+Draft #50 now shares the existing diagnostic model, schema and command
+registration. [Validation and limits](saved-review-reconciliation.md).
+
 2026-10-19, SW015: the next-milestone request continues delegated scope selection.
 ADR 0013 selects the earlier statistical calibration recommendation. The existing
 classifier now has a bounded offline experiment with explicit observed rates,

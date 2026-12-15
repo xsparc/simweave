@@ -276,6 +276,9 @@ Verification: `docs/governance/identity-record-check-validation.md`. Next five t
 
 ## SW038: Verification scope (2026-11-18)
 
+The outstanding saved-response review draft is reconciled with the merged
+diagnostic schema. [Acceptance and validation](../governance/saved-review-reconciliation.md).
+
 Implemented `docs/architecture/decisions/0036-verification-scope.md`. Workflow: `docs/verification-scope.md`.
 Evidence: `docs/governance/verification-scope-validation.md`. Next five tasks: `docs/next-milestone.md`.
 
