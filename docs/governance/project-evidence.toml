@@ -1153,3 +1153,13 @@ roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
 approval_ref = "conversation:2026-12-12-portfolio-sweep"
 acceptance_refs = ["docs/architecture/overview.md"]
 evidence_refs = ["tests/test_regression.py"]
+
+[[work_items]]
+id = "SW-DRIFT-RECOVERY"
+title = "Locate sustained excursions and recovery steps"
+status = "in-progress"
+requirement_ids = ["REQ-REGRESSION-COMPARISON"]
+roadmap_refs = ["docs/roadmap/implementation-roadmap.md"]
+approval_ref = "conversation:2026-12-15-portfolio-sweep"
+acceptance_refs = ["docs/architecture/overview.md"]
+evidence_refs = ["src/simweave/trajectory.py", "tests/test_regression.py"]

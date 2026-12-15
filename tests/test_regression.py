@@ -259,6 +259,8 @@ def test_separation_edges_and_earliest_ties():
         "first_exceeded_step": 1,
         "exceeded_samples": 3,
         "longest_run_samples": 2,
+        "longest_run_start_step": 3,
+        "longest_run_recovery_step": 5,
     }
     with pytest.raises(ValueError):
         separation([0], [0, 1], 0)
@@ -277,8 +279,38 @@ def test_full_resolution_bundle_diff(tmp_path, capsys, changed):
     assert stats["samples"] == report.cases[0].scenario.world.steps + 1 > 101
     assert stats["first_exceeded_step"] == (1 if changed else None)
     assert (stats["peak"] > 0) == changed
+    if changed:
+        assert stats["longest_run_start_step"] >= 1
+    else:
+        assert stats["longest_run_start_step"] is None
+        assert stats["longest_run_recovery_step"] is None
     for invalid in ("nan", "inf", "-1"):
         assert main([*args, invalid]) == 2
     evidence.write_bytes(evidence.read_bytes()[:-1])
     assert main([*args, "1"]) == 2
     assert not capsys.readouterr().out
+
+
+def test_longest_excursion_against_all_short_binary_tracks():
+    from itertools import product
+
+    from simweave.trajectory import separation
+
+    for track in product([1.0, 2.0], repeat=8):
+        # Brute force all contiguous windows. Equality counts as recovery.
+        windows = [
+            (start, end)
+            for start in range(8)
+            for end in range(start + 1, 9)
+            if min(track[start:end]) > 1
+        ]
+        stats = separation([0.0] * 8, list(track), 1.0)
+        if windows:
+            left, right = max(windows, key=lambda pair: pair[1] - pair[0])
+            assert stats["longest_run_samples"] == right - left
+            assert stats["longest_run_start_step"] == left
+            assert stats["longest_run_recovery_step"] == (right if right < 8 else None)
+        else:
+            assert stats["longest_run_samples"] == 0
+            assert stats["longest_run_start_step"] is None
+            assert stats["longest_run_recovery_step"] is None

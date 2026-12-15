@@ -311,3 +311,7 @@ Pass either original case ID to `suite --pair` with the original suite file. The
 verification pass. It compares contiguous synchronized steps after all member
 checks pass. Missing pairs remain explicit errors. The archive is never
 extracted and analysis does not require a simulator.
+
+Trajectory comparison tracks the start and recovery of the earliest longest
+excursion during the existing single pass over verified samples. The extra
+indices leave bundle formats and CLI exit decisions unchanged.
