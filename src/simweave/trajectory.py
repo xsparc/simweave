@@ -12,6 +12,7 @@ def separation(baseline: list[float], candidate: list[float], tolerance: float) 
         raise ValueError("expected a finite nonnegative tolerance and a nonempty trace")
     first = None
     peak = 0.0
+    longest_start = None
     peak_step = longest = consecutive = count = 0
     for step, (a, b) in enumerate(zip(baseline, candidate, strict=True)):
         distance = abs(a - b)
@@ -22,7 +23,9 @@ def separation(baseline: list[float], candidate: list[float], tolerance: float) 
                 first = step
             count += 1
             consecutive += 1
-            longest = max(longest, consecutive)
+            if consecutive > longest:
+                longest = consecutive
+                longest_start = step + 1 - consecutive
         else:
             consecutive = 0
     return {
@@ -32,6 +35,12 @@ def separation(baseline: list[float], candidate: list[float], tolerance: float) 
         "first_exceeded_step": first,
         "exceeded_samples": count,
         "longest_run_samples": longest,
+        "longest_run_start_step": longest_start,
+        "longest_run_recovery_step": (
+            longest_start + longest
+            if longest_start is not None and longest_start + longest < len(baseline)
+            else None
+        ),
     }
 
 
