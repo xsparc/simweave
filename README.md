@@ -267,3 +267,12 @@ tolerance and longest consecutive run. It includes step zero and samples
 between preview points. Exit 0 means all pairs stayed within tolerance,
 1 means drift, and 2 means invalid evidence, invalid tolerance or a missing
 run. This independent criterion leaves the original suite gates unchanged.
+
+### Locate sustained controller drift
+
+In `trajectory-diff` output, `longest_run_start_step` marks the first
+sample of the earliest longest interval above tolerance.
+`longest_run_recovery_step` is the first following sample at or below
+tolerance. A null recovery with a non-null start means the excursion
+lasted through the final sample. Both fields are null for a clean pair.
+Use these indices to inspect the full-resolution trace around recovery.
