@@ -276,3 +276,11 @@ sample of the earliest longest interval above tolerance.
 tolerance. A null recovery with a non-null start means the excursion
 lasted through the final sample. Both fields are null for a clean pair.
 Use these indices to inspect the full-resolution trace around recovery.
+
+### Gate sustained drift in CI
+
+Run `simweave trajectory-diff results/evidence.zip --tolerance 0.01 --min-run 5`
+to fail only when any pair exceeds tolerance for five consecutive samples.
+A sample exactly at the threshold resets the count. Shorter spikes still
+appear in the JSON even on exit 0. The default is one sample. A nonpositive
+count or a window longer than any compared track exits 2.

@@ -44,7 +44,9 @@ def separation(baseline: list[float], candidate: list[float], tolerance: float) 
     }
 
 
-def trajectory_diff(path: Path, tolerance: float) -> tuple[dict, int]:
+def trajectory_diff(path: Path, tolerance: float, min_run: int = 1) -> tuple[dict, int]:
+    if type(min_run) is not int or min_run < 1:
+        raise ValueError("expected a positive consecutive sample count")
     if not math.isfinite(tolerance) or tolerance < 0:
         raise ValueError("invalid position tolerance")
     report, tracks = read_positions(path)
@@ -57,9 +59,16 @@ def trajectory_diff(path: Path, tolerance: float) -> tuple[dict, int]:
             code = 2
         else:
             stats = separation(tracks[left], tracks[right], tolerance)
-            if stats["exceeded_samples"] and code == 0:
+            if min_run > stats["samples"]:
+                raise ValueError("minimum run exceeds the available samples")
+            if stats["longest_run_samples"] >= min_run and code == 0:
                 code = 1
         pairs.append(
             {"baseline": left, "candidate": right, "error": pair.error, "separation": stats}
         )
-    return {"suite_digest": report.suite_digest, "tolerance": tolerance, "pairs": pairs}, code
+    return {
+        "suite_digest": report.suite_digest,
+        "tolerance": tolerance,
+        "min_run": min_run,
+        "pairs": pairs,
+    }, code

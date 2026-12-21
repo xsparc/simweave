@@ -305,3 +305,11 @@ Pass either original case ID to `suite --pair` with the original suite file. See
 verification pass. It compares contiguous synchronized steps after all member
 checks pass. Missing pairs remain explicit errors. The archive is never
 extracted and analysis does not require a simulator.
+
+## Sustained drift gate
+
+Compare the longest contiguous excursion against a positive sample count.
+The regression suite exercises exact limits, interrupted runs, malformed
+windows and actual evidence bundles. The 21 December evidence review checked
+local references across 40 requirements and linked the comparison requirement
+to the trajectory reader and CLI. This review does not qualify new adapters.

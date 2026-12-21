@@ -284,6 +284,14 @@ def test_full_resolution_bundle_diff(tmp_path, capsys, changed):
     else:
         assert stats["longest_run_start_step"] is None
         assert stats["longest_run_recovery_step"] is None
+    assert data["min_run"] == 1
+    if changed:
+        length = stats["longest_run_samples"]
+        assert main([*args, "0", "--min-run", str(length)]) == 1
+        assert json.loads(capsys.readouterr().out)["min_run"] == length
+    for bad_run in (0, -1, stats["samples"] + 1):
+        assert main([*args, "0", "--min-run", str(bad_run)]) == 2
+        assert not capsys.readouterr().out
     for invalid in ("nan", "inf", "-1"):
         assert main([*args, invalid]) == 2
     evidence.write_bytes(evidence.read_bytes()[:-1])
@@ -314,3 +322,23 @@ def test_longest_excursion_against_all_short_binary_tracks():
             assert stats["longest_run_samples"] == 0
             assert stats["longest_run_start_step"] is None
             assert stats["longest_run_recovery_step"] is None
+
+
+def test_sustained_drift_gate_keeps_evidence_and_splits_at_equality(tmp_path, monkeypatch):
+    from simweave import trajectory
+
+    report = execute_suite(contract(), tmp_path / "out")
+    pairs = trajectory.review(report).pairs
+    tracks = {}
+    for pair in pairs:
+        tracks[pair.baseline_id] = [0.0] * 5
+        tracks[pair.candidate_id] = [2.0, 1.0, 2.0, 2.0, 1.0]
+    monkeypatch.setattr(trajectory, "read_positions", lambda path: (report, tracks))
+    isolated, code = trajectory.trajectory_diff(tmp_path, 1.0, 3)
+    assert code == 0
+    assert isolated["pairs"][0]["separation"]["exceeded_samples"] == 3
+    sustained, code = trajectory.trajectory_diff(tmp_path, 1.0, 2)
+    assert code == 1
+    assert sustained["pairs"] == isolated["pairs"]
+    tracks[pairs[-1].candidate_id][-1] = 2.0
+    assert trajectory.trajectory_diff(tmp_path, 1.0, 3)[1] == 1
