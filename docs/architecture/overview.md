@@ -315,3 +315,9 @@ extracted and analysis does not require a simulator.
 Trajectory comparison tracks the start and recovery of the earliest longest
 excursion during the existing single pass over verified samples. The extra
 indices leave bundle formats and CLI exit decisions unchanged.
+
+An optional minimum run length gates the trajectory command using the longest
+consecutive excursion per pair. The threshold is in samples, including step
+zero. The report records min_run alongside tolerance and keeps every excursion
+statistic. Missing evidence takes precedence over a drift verdict. The command
+rejects impossible windows so a short trace cannot silently pass.

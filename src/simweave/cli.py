@@ -84,6 +84,12 @@ def main(argv: list[str] | None = None) -> int:
     diff.add_argument(
         "--tolerance", type=float, required=True, help="maximum absolute position difference"
     )
+    diff.add_argument(
+        "--min-run",
+        type=int,
+        default=1,
+        help="consecutive samples above tolerance required for exit 1 (default 1)",
+    )
     bundle_check = commands.add_parser("bundle-check", help="verify bundle metadata and recordings")
     bundle_check.add_argument("path", type=Path)
     for name, help_text in (
@@ -290,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "trajectory-diff":
             from simweave.trajectory import trajectory_diff
 
-            drift, code = trajectory_diff(args.path, args.tolerance)
+            drift, code = trajectory_diff(args.path, args.tolerance, args.min_run)
             print(canonical(drift))
             return code
         if args.command == "bundle-check":
