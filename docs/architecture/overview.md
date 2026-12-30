@@ -321,3 +321,8 @@ consecutive excursion per pair. The threshold is in samples, including step
 zero. The report records min_run alongside tolerance and keeps every excursion
 statistic. Missing evidence takes precedence over a drift verdict. The command
 rejects impossible windows so a short trace cannot silently pass.
+
+The verified trajectory report integrates the magnitude of relative position
+in a second linear pass with constant auxiliary space. Opposite signs split an
+interval into two triangles. A scaled ratio avoids overflow in the crossing
+calculation. The timebase comes from each verified baseline scenario.

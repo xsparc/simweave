@@ -279,6 +279,7 @@ def test_full_resolution_bundle_diff(tmp_path, capsys, changed):
     assert stats["samples"] == report.cases[0].scenario.world.steps + 1 > 101
     assert stats["first_exceeded_step"] == (1 if changed else None)
     assert (stats["peak"] > 0) == changed
+    assert (stats["integrated_abs_error_m_s"] > 0) == changed
     if changed:
         assert stats["longest_run_start_step"] >= 1
     else:
@@ -342,3 +343,25 @@ def test_sustained_drift_gate_keeps_evidence_and_splits_at_equality(tmp_path, mo
     assert sustained["pairs"] == isolated["pairs"]
     tracks[pairs[-1].candidate_id][-1] = 2.0
     assert trajectory.trajectory_diff(tmp_path, 1.0, 3)[1] == 1
+
+
+@pytest.mark.parametrize(
+    ("track", "area"),
+    [([2, 2, 2], 4), ([-2, 2], 1), ([1, -3], 1.25), ([-3, 1], 1.25), ([1, 0, 1], 1)],
+)
+def test_integrated_cart_error(track, area):
+    from simweave.trajectory import integrated_error
+
+    zero = [0.0] * len(track)
+    for a, b in [(track, zero), (zero, track)]:
+        assert integrated_error(a, b, 0.02) == pytest.approx(area * 0.02)
+
+
+def test_integral_rejects_incomplete_or_nonfinite_tracks():
+    from simweave.trajectory import integrated_error
+
+    for track in ([0], [0, float("nan")], [0, float("inf")]):
+        with pytest.raises(ValueError):
+            integrated_error([0.0, 0.0], track, 0.01)
+    with pytest.raises(ValueError):
+        integrated_error([0, 0], [1, 1], 0)

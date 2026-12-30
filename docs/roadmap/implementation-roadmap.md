@@ -313,3 +313,9 @@ The regression suite exercises exact limits, interrupted runs, malformed
 windows and actual evidence bundles. The 21 December evidence review checked
 local references across 40 requirements and linked the comparison requirement
 to the trajectory reader and CLI. This review does not qualify new adapters.
+
+## Integrated tracking error
+
+Use the new metre-second result to compare equal-duration controller trials.
+The crossing tests cover both directions and unequal triangle widths. No
+change to suite gates or stored evidence is required.
