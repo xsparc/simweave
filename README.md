@@ -284,3 +284,12 @@ to fail only when any pair exceeds tolerance for five consecutive samples.
 A sample exactly at the threshold resets the count. Shorter spikes still
 appear in the JSON even on exit 0. The default is one sample. A nonpositive
 count or a window longer than any compared track exits 2.
+
+## Accumulated cart tracking error
+
+Each verified trajectory pair now reports `integrated_abs_error_m_s` in
+metre-seconds. The calculation uses the scenario timestep and assumes linear
+motion between observations. A signed gap changing from +1 to −1 metre in
+0.1 seconds contributes 0.05 metre-seconds because the carts cross. Compare
+equal-duration trials. This describes the whole trace independently of the
+tolerance and leaves the sustained drift gate and archive format unchanged.

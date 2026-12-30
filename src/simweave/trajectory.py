@@ -44,12 +44,39 @@ def separation(baseline: list[float], candidate: list[float], tolerance: float) 
     }
 
 
+def integrated_error(baseline: list[float], candidate: list[float], timestep: float) -> float:
+    """Integrate absolute separation assuming linear motion between samples."""
+    if not math.isfinite(timestep) or timestep <= 0 or len(baseline) < 2:
+        raise ValueError("expected a positive timestep and at least two samples")
+    total = 0.0
+    previous = None
+    for a, b in zip(baseline, candidate, strict=True):
+        delta = b - a
+        if not math.isfinite(delta):
+            raise ValueError("non-finite position difference")
+        if previous is not None:
+            left, right = abs(previous), abs(delta)
+            if previous < 0 < delta or delta < 0 < previous:
+                # Split at the zero crossing into two triangles.
+                ratio = min(left, right) / max(left, right)
+                fraction = (ratio if left < right else 1.0) / (1.0 + ratio)
+                mean = left * fraction * 0.5 + right * (1 - fraction) * 0.5
+            else:
+                mean = left * 0.5 + right * 0.5
+            total += timestep * mean
+        previous = delta
+    if not math.isfinite(total):
+        raise ValueError("integrated error outside finite range")
+    return total
+
+
 def trajectory_diff(path: Path, tolerance: float, min_run: int = 1) -> tuple[dict, int]:
     if type(min_run) is not int or min_run < 1:
         raise ValueError("expected a positive consecutive sample count")
     if not math.isfinite(tolerance) or tolerance < 0:
         raise ValueError("invalid position tolerance")
     report, tracks = read_positions(path)
+    steps = {case.id: case.scenario.world.timestep for case in report.cases}
     pairs = []
     code = 0
     for pair in review(report).pairs:
@@ -59,6 +86,9 @@ def trajectory_diff(path: Path, tolerance: float, min_run: int = 1) -> tuple[dic
             code = 2
         else:
             stats = separation(tracks[left], tracks[right], tolerance)
+            stats["integrated_abs_error_m_s"] = integrated_error(
+                tracks[left], tracks[right], steps[left]
+            )
             if min_run > stats["samples"]:
                 raise ValueError("minimum run exceeds the available samples")
             if stats["longest_run_samples"] >= min_run and code == 0:
